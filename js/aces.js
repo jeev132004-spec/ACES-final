@@ -8,9 +8,14 @@
   css(BASE + 'css/aces.css' + V);
   function bleed() {
     document.querySelectorAll('.acesx').forEach(function (el) {
-      el.style.marginLeft = '0px'; el.style.width = '';
-      var r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth;
-      el.style.width = vw + 'px'; el.style.marginLeft = (-r.left) + 'px';
+      var vw = document.documentElement.clientWidth, m = 0;
+      el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; el.style.boxSizing = 'border-box';
+      el.style.width = vw + 'px'; el.style.marginRight = '0px'; el.style.marginLeft = '0px';
+      for (var i = 0; i < 12; i++) {
+        var r = el.getBoundingClientRect();
+        if (Math.abs(r.left) < 0.5) break;
+        m -= r.left; el.style.marginLeft = m + 'px';
+      }
     });
   }
   function run() {
