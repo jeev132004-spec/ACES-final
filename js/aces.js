@@ -22,7 +22,10 @@
     var hosts = [].slice.call(document.querySelectorAll('.acesx[data-page]'));
     if (!hosts.length) return;
     Promise.all(hosts.map(function (h) {
-      return fetch(BASE + 'pages/' + h.getAttribute('data-page') + '.html' + V).then(function (r) { return r.text(); }).then(function (t) { h.innerHTML = t; });
+      return fetch(BASE + 'pages/' + h.getAttribute('data-page') + '.html' + V).then(function (r) { return r.text(); }).then(function (t) { h.innerHTML = t;
+        var others = [].slice.call(document.querySelectorAll('script[type="application/ld+json"]:not([data-aces-ld])')).map(function (x) { return x.textContent; }).join(' ');
+        [].slice.call(h.querySelectorAll('script[data-aces-ld]')).forEach(function (x) { var m = x.textContent.match(/"@id":"([^"]+#webpage)"/); if (m && others.indexOf(m[1]) > -1) x.parentNode.removeChild(x); });
+      });
     })).then(function () {
       bleed(); window.addEventListener('resize', bleed);
       return js('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js');
