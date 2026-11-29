@@ -1051,7 +1051,7 @@
 @media (prefers-reduced-motion:reduce){.acesx .op3d__step{transition:none}}
 
 /* Durable host adjustments */
-.acesx{--bar-h:0px;display:block;position:relative;text-align:left;overflow-x:clip}
+.acesx{--bar-h:66px;display:block;position:relative;text-align:left;overflow-x:clip}
 .acesx .bar,.acesx .menu,.acesx .scrim,.acesx .skip{display:none!important}
-.acesx .hero2{min-height:calc(100svh - 120px)}
+.acesx .hero2{min-height:100svh}@media (max-width:1099px){.acesx{--bar-h:112px}}
 .acesx a{text-decoration:inherit}
