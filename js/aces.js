@@ -1,6 +1,6 @@
 /* ACES design runtime for the Durable site: loads each page's content, then runs the animations. */
 (function () {
-  var BASE = 'https://cdn.jsdelivr.net/gh/jeev132004-spec/ACES-final@main/', V = '?t=' + Math.floor(Date.now() / 3600000);
+  var cs0 = document.currentScript, BASE = (cs0 && cs0.getAttribute('data-base')) || 'https://cdn.jsdelivr.net/gh/jeev132004-spec/ACES-final@main/', V = /@[0-9a-f]{40}\//.test(BASE) ? '' : '?t=' + Math.floor(Date.now() / 3600000);
   if (window.__acesLoaded) return; window.__acesLoaded = true;
   function css(href) { if (document.querySelector('link[href="' + href + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   function js(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
