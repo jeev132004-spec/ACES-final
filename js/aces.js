@@ -23,6 +23,13 @@
       return js('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js');
     }).then(function () { return js('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js'); })
       .then(function () {
+        var sc = window, el = document.querySelector('.acesx');
+        for (var p = el && el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+          var cs = getComputedStyle(p);
+          if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 5) { sc = p; break; }
+        }
+        window.__acesScroller = sc;
+        if (sc !== window) ScrollTrigger.defaults({ scroller: sc });
         try { APP(); } catch (e) { console.error('ACES app', e); }
         if (document.querySelector('.acesx .hero2')) { try { HOME(); } catch (e) { console.error('ACES home', e); } }
         setTimeout(function () { window.ScrollTrigger && ScrollTrigger.refresh(); }, 600);
@@ -45,7 +52,7 @@
   const bar = $('.bar');
   let lastY = 0;
   const onScroll = () => {
-    if (!bar) return; const y = window.scrollY;
+    if (!bar) return; const y = (window.__acesScroller && window.__acesScroller !== window ? window.__acesScroller.scrollTop : window.scrollY);
     bar.classList.toggle('is-solid', y > 40 || !bar.classList.contains('bar--over'));
     // the strip stays fixed in place: it never hides or shrinks while scrolling
     lastY = y;
@@ -368,11 +375,11 @@
     const place = () => {
       const top = main.offsetTop, span = main.offsetHeight - window.innerHeight;
       pts.innerHTML = '';
-      marks = wps.map((w) => { const y = w.getBoundingClientRect().top + window.scrollY - window.innerHeight * .55; const f = Math.min(1, Math.max(0, (y - top) / span)); const i = document.createElement('i'); i.style.top = (f * 100) + '%'; pts.appendChild(i); return { w, f, i }; });
+      marks = wps.map((w) => { const y = w.getBoundingClientRect().top + (window.__acesScroller && window.__acesScroller !== window ? window.__acesScroller.scrollTop : window.scrollY) - window.innerHeight * .55; const f = Math.min(1, Math.max(0, (y - top) / span)); const i = document.createElement('i'); i.style.top = (f * 100) + '%'; pts.appendChild(i); return { w, f, i }; });
     };
     place(); window.addEventListener('load', place); window.addEventListener('resize', place);
     ST.create({ trigger: main, start: 'top top', end: 'bottom bottom', onUpdate: (s) => {
-      const p = s.progress; rail.classList.toggle('on', window.scrollY > window.innerHeight * .5);
+      const p = s.progress; rail.classList.toggle('on', (window.__acesScroller && window.__acesScroller !== window ? window.__acesScroller.scrollTop : window.scrollY) > window.innerHeight * .5);
       fill.style.height = (p * 100) + '%'; rj.style.top = (p * 100) + '%';
       marks.forEach((m) => { const on = p >= m.f - .002; m.w.classList.toggle('lit', on); m.i.classList.toggle('lit', on); });
     } });
