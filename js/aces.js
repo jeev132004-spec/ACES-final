@@ -1,7 +1,7 @@
 /* ACES design runtime for the Durable site: loads each page's content, then runs the animations. */
 (function () {
   var cs0 = document.currentScript, BASE = (cs0 && cs0.getAttribute('data-base')) || 'https://cdn.jsdelivr.net/gh/jeev132004-spec/ACES-final@main/', V = /@[0-9a-f]{40}\//.test(BASE) ? '' : '?t=' + Math.floor(Date.now() / 3600000);
-  if (window.__acesLoaded) return; window.__acesLoaded = true;
+  if (window.__acesLoaded) { window.__acesRender && window.__acesRender(); return; } window.__acesLoaded = true;
   function css(href) { if (document.querySelector('link[href="' + href + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   function js(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   css('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap');
@@ -18,16 +18,21 @@
       }
     });
   }
+  var busy = false;
   function run() {
-    var hosts = [].slice.call(document.querySelectorAll('.acesx[data-page]'));
+    if (busy) return;
+    var hosts = [].slice.call(document.querySelectorAll('.acesx[data-page]:not([data-aces-done])'));
     if (!hosts.length) return;
+    busy = true;
+    hosts.forEach(function (h) { h.setAttribute('data-aces-done', '1'); });
+    if (window.ScrollTrigger) ScrollTrigger.getAll().forEach(function (t) { t.kill(); });
     Promise.all(hosts.map(function (h) {
       return fetch(BASE + 'pages/' + h.getAttribute('data-page') + '.html' + V).then(function (r) { return r.text(); }).then(function (t) { h.innerHTML = t;
         var others = [].slice.call(document.querySelectorAll('script[type="application/ld+json"]:not([data-aces-ld])')).map(function (x) { return x.textContent; }).join(' ');
         [].slice.call(h.querySelectorAll('script[data-aces-ld]')).forEach(function (x) { var m = x.textContent.match(/"@id":"([^"]+#webpage)"/); if (m && others.indexOf(m[1]) > -1) x.parentNode.removeChild(x); });
       });
     })).then(function () {
-      bleed(); window.addEventListener('resize', bleed);
+      bleed(); if (!window.__acesBleedOn) { window.__acesBleedOn = true; window.addEventListener('resize', bleed); }
       return js('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js');
     }).then(function () { return js('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js'); })
       .then(function () {
@@ -37,13 +42,17 @@
           if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 5) { sc = p; break; }
         }
         window.__acesScroller = sc;
-        if (sc !== window) ScrollTrigger.defaults({ scroller: sc });
+        ScrollTrigger.defaults({ scroller: sc === window ? window : sc });
         try { APP(); } catch (e) { console.error('ACES app', e); }
         if (document.querySelector('.acesx .hero2')) { try { HOME(); } catch (e) { console.error('ACES home', e); } }
         setTimeout(function () { window.ScrollTrigger && ScrollTrigger.refresh(); }, 600);
         setTimeout(function () { bleed(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 2000);
-      }).catch(function (e) { console.error('ACES load', e); });
+      }).catch(function (e) { console.error('ACES load', e); })
+      .then(function () { busy = false; if (document.querySelector('.acesx[data-page]:not([data-aces-done])')) run(); });
   }
+  window.__acesRender = run;
+  // Durable swaps pages without reloading: render each new page block as it appears
+  var mt; new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(run, 120); }).observe(document.documentElement, { childList: true, subtree: true });
   function APP() { /* ACES site interactions (all pages). Each block runs only if its section exists. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
