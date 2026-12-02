@@ -51,5 +51,64 @@
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(sync, 80); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', function () { jumped = null; sync(); });
+
+  /* "See how your surgery is done" pill: bottom-left on every page, opens the 3D procedure list */
+  var PROCS = [['/gallbladder-removal-surgery', 'Gallbladder removal'], ['/hernia-repair-surgery', 'Hernia repair'], ['/cyst-and-mass-removal', 'Cyst & mass removal'], ['/lymph-node-biopsy', 'Lymph node biopsy'], ['/port-placement', 'Port placement']];
+  var PCSS = "#aces-pill{position:fixed;z-index:119;left:max(16px,calc(env(safe-area-inset-left,0px) + 16px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 16px));display:grid;justify-items:start;gap:.6rem;font-family:\"Lato\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;opacity:0;transform:translateY(12px);transition:opacity .5s cubic-bezier(.22,.61,.36,1),transform .5s cubic-bezier(.22,.61,.36,1);pointer-events:none;-webkit-text-size-adjust:100%}"
+    + "#aces-pill.is-in{opacity:1;transform:none;pointer-events:auto}"
+    + "#aces-pill *{box-sizing:border-box}"
+    + "#aces-pill .pill__btn{display:flex;align-items:center;gap:.5rem;height:44px;padding:0 1.05rem 0 .85rem;border:0;border-radius:999px;background:#106fa3;color:#fff;font:700 14px/1 \"Lato\",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 12px 26px -10px rgba(16,111,163,.75);transition:background .25s,transform .25s;white-space:nowrap;-webkit-tap-highlight-color:transparent}"
+    + "#aces-pill .pill__btn:hover{background:#0b5a86;transform:translateY(-2px)}"
+    + "#aces-pill .pill__btn:focus-visible{outline:3px solid #7cc1e6;outline-offset:3px}"
+    + "#aces-pill .pill__btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+    + "#aces-pill .pill__menu{width:min(280px,calc(100vw - 32px));margin:0;padding:.5rem;list-style:none;background:rgba(255,255,255,.92);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(16,111,163,.15);border-radius:18px;box-shadow:0 26px 50px -22px rgba(0,30,60,.55)}"
+    + "#aces-pill .pill__menu[hidden]{display:none}"
+    + "#aces-pill .pill__menu a{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .8rem;border-radius:12px;color:#0b2a3f;font:700 15px/1.25 \"Lato\",system-ui,sans-serif;text-decoration:none}"
+    + "#aces-pill .pill__menu a:hover,#aces-pill .pill__menu a:focus-visible{background:#eaf3f9;color:#106fa3;outline:none}"
+    + "#aces-pill .pill__menu a::after{content:\"\\2192\";color:#106fa3;font-weight:400}"
+    + "#aces-pill .pill__menu li.pill__all{border-top:1px solid #dbe5ec;margin-top:.3rem;padding-top:.3rem}"
+    + "#aces-pill .pill__menu li.pill__all a{color:#106fa3;font-weight:400}"
+    + "#aces-pill .pill__menu li.pill__all a::after{content:none}"
+    + "#aces-pill .pill__menu a[aria-current]{display:none}"
+    + "@media (max-width:560px){#aces-pill .pill__btn{height:42px;font-size:13px;padding:0 .9rem 0 .75rem}}"
+    + "@media (prefers-reduced-motion:reduce){#aces-pill{transition:none}}";
+  var pst = document.createElement('style'); pst.id = 'aces-pill-css'; pst.textContent = PCSS; document.head.appendChild(pst);
+  var pill = document.createElement('div'); pill.id = 'aces-pill';
+  pill.innerHTML = '<ul class="pill__menu" id="aces-pill-menu" hidden>'
+    + PROCS.map(function (x) { return '<li><a href="' + x[0] + '#see-3d">' + x[1] + '</a></li>'; }).join('')
+    + '<li class="pill__all"><a href="/sites">All procedures</a></li></ul>'
+    + '<button class="pill__btn" type="button" aria-expanded="false" aria-controls="aces-pill-menu">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>'
+    + '<span class="pill__t">See how your surgery is done</span></button>';
+  document.body.appendChild(pill);
+  var pbtn = pill.querySelector('.pill__btn'), pmenu = pill.querySelector('.pill__menu'), plabel = pill.querySelector('.pill__t');
+  function pillOpen(o) { pmenu.hidden = !o; pbtn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  pbtn.addEventListener('click', function (e) { e.stopPropagation(); pillOpen(pmenu.hidden); });
+  document.addEventListener('click', function (e) { if (!pill.contains(e.target)) pillOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pmenu.hidden) { pillOpen(false); pbtn.focus(); } });
+  setTimeout(function () { pill.classList.add('is-in'); }, 1500);
+  var pillPath = null, seen3d = null;
+  function pillSync() {
+    var p = path();
+    if (p !== pillPath) {
+      pillPath = p; pillOpen(false);
+      var onProc = false;
+      [].slice.call(pmenu.querySelectorAll('a')).forEach(function (a) {
+        var here = a.getAttribute('href').split('#')[0] === p; if (here) { a.setAttribute('aria-current', 'page'); onProc = onProc || a.parentNode.className !== 'pill__all'; } else a.removeAttribute('aria-current');
+      });
+      plabel.textContent = onProc ? 'Other procedures' : 'See how your surgery is done';
+    }
+    // jump to the 3D section once the page content has rendered
+    if (location.hash === '#see-3d' && seen3d !== location.href) {
+      var sec = document.querySelector('.op3d'); if (!sec) return;
+      var go3d = function () { var s = scroller(), off = bar.getBoundingClientRect().bottom + 8, d = sec.getBoundingClientRect().top - off; if (Math.abs(d) < 2) return; if (s) s.scrollTop += d; else window.scrollBy(0, d); };
+      go3d(); setTimeout(go3d, 900);
+      seen3d = location.href;
+    }
+  }
+  new MutationObserver(function () { clearTimeout(pillSync.t); pillSync.t = setTimeout(pillSync, 120); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('popstate', pillSync);
+  window.addEventListener('hashchange', function () { seen3d = null; pillSync(); });
+  pillSync(); setTimeout(pillSync, 1200); setTimeout(pillSync, 3000);
   sync(); setTimeout(sync, 800); setTimeout(sync, 2500);
 })();
