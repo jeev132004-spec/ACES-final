@@ -45,6 +45,14 @@
         ScrollTrigger.defaults({ scroller: sc === window ? window : sc });
         try { APP(); } catch (e) { console.error('ACES app', e); }
         if (document.querySelector('.acesx .hero2')) { try { HOME(); } catch (e) { console.error('ACES home', e); } }
+        if (document.querySelector('.acesx .op3d:not([data-3d-done])')) {
+          window.ACES_3D_BASE = BASE + 'media3d/';
+          (window.__aces3dLib || (window.__aces3dLib = js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js')
+            .then(function () { return js('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js'); })
+            .then(function () { return js(BASE + 'js/proc3d.js' + V); })))
+            .then(function () { window.__acesInit3d && window.__acesInit3d(); })
+            .catch(function (e) { console.error('ACES 3D', e); document.documentElement.classList.add('no-3d'); });
+        }
         setTimeout(function () { window.ScrollTrigger && ScrollTrigger.refresh(); }, 600);
         setTimeout(function () { bleed(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 2000);
       }).catch(function (e) { console.error('ACES load', e); })
