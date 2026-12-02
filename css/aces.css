@@ -871,9 +871,9 @@
 .acesx .op3d__step p{margin:0;color:rgba(255,255,255,.78);max-width:36ch}
 .acesx .op3d__credit{margin-top:2rem;font-size:.75rem;color:rgba(255,255,255,.5);max-width:80ch}
 .acesx .op3d__credit a{color:var(--blue-light)}
-.acesx .no-3d .op3d__stage{display:none}
-.acesx .no-3d .op3d__grid{grid-template-columns:minmax(0,1fr)}
-.acesx .no-3d .op3d__step,.acesx .no-3d .op3d__step:first-child,.acesx .no-3d .op3d__step:last-child{min-height:0;opacity:1;padding:1rem 0}
+.no-3d .acesx .op3d__stage{display:none}
+.no-3d .acesx .op3d__grid{grid-template-columns:minmax(0,1fr)}
+.no-3d .acesx .op3d__step,.no-3d .acesx .op3d__step:first-child,.no-3d .acesx .op3d__step:last-child{min-height:0;opacity:1;padding:1rem 0}
 @media (max-width:820px){.acesx .op3d__grid{grid-template-columns:minmax(0,1fr);gap:0}
 .acesx .op3d__stage{top:calc(var(--bar-h) + 1.25rem);height:40svh;z-index:2;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(58,160,216,.22),rgba(2,16,27,0) 70%),#02101b;box-shadow:0 18px 30px -12px #000}
 .acesx .op3d__step{min-height:62svh}
